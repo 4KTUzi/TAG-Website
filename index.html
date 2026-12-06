@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TAG: Triage &amp; Go</title>
+<meta name="description" content="TAG: Triage &amp; Go is a smart wristband and app that streams patient vitals from mass casualty incidents to the hospital in real time. CSIT321 capstone, University of Wollongong in Dubai.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="TAG: Triage &amp; Go">
+<meta property="og:description" content="Real-time patient tracking and telemetry for mass casualty incidents.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700;800&display=swap">
+<style>
+/* Layout concept: brand-navy hero with a live-vitals wristband, then light editorial sections; the red/yellow/green/black triage stripe is the recurring divider. */
+:root{
+  --bg:#F5F7F6; --surface:#FFFFFF; --fg:#16232F; --muted:#556572; --line:#D9E2E6;
+  --accent:#0B7D72; --warm:#C85F12; --chip:#E7F1EF;
+  --navy:#0F1F2E; --navy2:#16405A; --on-navy:#F2F6F8; --on-navy-muted:#B7C8D3; --teal-bright:#2FC4B4; --orange-bright:#F28C38;
+  --red:#D93A3A; --yellow:#E8A90F; --green:#1B8A4B; --black:#111111;
+  --font:'DM Sans',system-ui,-apple-system,Segoe UI,Arial,sans-serif; --mono:'DM Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B1620; --surface:#12212E; --fg:#E8EFF3; --muted:#9DB0BD; --line:#24394A;
+  --accent:#2FC4B4; --warm:#F28C38; --chip:#16303A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1620; --surface:#12212E; --fg:#E8EFF3; --muted:#9DB0BD; --line:#24394A;
+  --accent:#2FC4B4; --warm:#F28C38; --chip:#16303A; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:17px;line-height:1.6;}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--navy)}
+img{max-width:100%;display:block}
+a{color:var(--accent)}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.full{margin:0}
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--navy);color:var(--on-navy)}
+header.top .wrap{display:flex;align-items:center;gap:20px;min-height:60px;flex-wrap:wrap;padding-block:6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.2px;color:var(--on-navy);text-decoration:none}
+.brand i{width:12px;height:28px;border-radius:3px;background:linear-gradient(var(--red) 0 25%,var(--yellow) 25% 50%,var(--green) 50% 75%,var(--black) 75%);box-shadow:0 0 0 1px #ffffff40}
+nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--on-navy-muted);text-decoration:none;font-size:15px;font-weight:500;padding:8px 12px;border-radius:8px}
+nav a:hover,nav a:focus-visible{color:#fff;background:#ffffff1c;outline:none}
+/* hero */
+.hero{background:radial-gradient(circle at 78% 40%,var(--navy2) 0,var(--navy) 62%);color:var(--on-navy)}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding-block:72px 84px}
+.kicker{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-bright)}
+h1{font-size:clamp(46px,7.4vw,96px);line-height:.95;letter-spacing:-.04em;font-weight:800;margin:14px 0 22px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--orange-bright)}
+.lead{font-size:clamp(18px,2vw,23px);line-height:1.5;color:var(--on-navy-muted);max-width:34em;margin:0}
+.lead b{color:var(--on-navy);font-weight:500}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:10px;font-weight:700;font-size:16px;text-decoration:none;border:2px solid transparent}
+.btn.p{background:var(--orange-bright);color:#1c1204}
+.btn.s{border-color:#ffffff55;color:var(--on-navy)}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible{outline:3px solid var(--teal-bright);outline-offset:2px}
+/* wristband */
+.band{justify-self:center;position:relative;width:min(340px,80%)}
+.strap{height:92px;background:linear-gradient(90deg,#16293a,#24435d,#16293a);border-radius:20px 20px 0 0}
+.strap.b{border-radius:0 0 20px 20px}
+.screen{background:#0b1620;border:5px solid var(--teal-bright);border-radius:44px;padding:22px 24px 20px;box-shadow:0 0 70px #2fc4b44d;color:#fff}
+.screen .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--teal-bright);display:flex;justify-content:space-between}
+.heart{color:var(--red);animation:beat 1s infinite}
+.bpm{font-size:76px;font-weight:800;line-height:1;margin-top:6px}.bpm small{font-size:18px;font-weight:700;color:var(--on-navy-muted);margin-left:6px}
+.ecg{width:100%;height:70px;margin:8px 0}
+.ecg path{fill:none;stroke:var(--teal-bright);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:380;animation:draw 2.4s linear infinite}
+.vals{display:flex;justify-content:space-between;font-weight:700;font-size:16px}
+.note{font-size:12px;color:var(--on-navy-muted);margin-top:14px;text-align:center}
+@keyframes draw{from{stroke-dashoffset:380}to{stroke-dashoffset:0}}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}30%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.ecg path,.heart{animation:none}.ecg path{stroke-dashoffset:0}}
+.stripe{display:flex;height:10px}.stripe i{flex:1}
+/* sections */
+section{padding-block:88px}
+section.alt{background:var(--surface)}
+section.hero,section.live{padding-block:0}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+h2{font-size:clamp(32px,4.4vw,52px);line-height:1.05;letter-spacing:-.03em;font-weight:800;margin:0 0 18px;text-wrap:balance;max-width:20em}
+.intro{color:var(--muted);max-width:42em;font-size:19px;margin:0 0 40px}
+h3{font-size:21px;line-height:1.25;margin:0 0 8px;letter-spacing:-.01em}
+.grid{display:grid;gap:20px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.feat{grid-template-columns:repeat(3,1fr)}
+.tech .stats div:nth-child(even){border-right:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px}
+section.alt .card{background:var(--bg)}
+.card p{margin:0;color:var(--muted)}
+.num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:500}
+/* problem */
+.prob{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.pain{display:grid;gap:14px}
+.pain div{display:flex;gap:16px;align-items:flex-start;padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.pain b{display:block}.pain span{color:var(--muted);font-size:16px}
+.dot{flex:none;width:14px;height:14px;border-radius:50%;margin-top:7px}
+/* steps */
+.steps{counter-reset:s}
+.step{position:relative;padding-top:64px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:22px;left:26px;width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--bg);font-weight:800;display:grid;place-items:center}
+/* features */
+.feat h3{display:flex;align-items:center;gap:12px}
+.ico{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:20px;font-weight:800}
+/* architecture */
+.arch{display:grid;grid-template-columns:repeat(4,1fr);gap:0;align-items:stretch}
+.layer{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.layer header{padding:14px 18px;color:#fff}
+.layer header b{display:block;font-size:17px}.layer header span{font-size:13px;opacity:.9}
+.layer ul{list-style:none;margin:0;padding:14px 18px 18px;display:grid;gap:12px}
+.layer li{font-weight:700;font-size:15px;line-height:1.3}.layer li small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.link{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 10px;min-width:92px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--warm)}
+.link svg{width:60px;height:20px;margin-bottom:6px}.link small{display:block;color:var(--muted)}
+.archwrap{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr}
+/* compare */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:640px;background:var(--surface)}
+th,td{padding:15px 20px;text-align:left;border-bottom:1px solid var(--line);font-size:16px}
+th{font-size:14px;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:0}
+td.us,th.us{background:var(--chip);color:var(--fg);font-weight:700}
+th.us{color:var(--accent)}
+.m{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800;margin-right:10px;vertical-align:middle}
+.m.y{background:var(--green)}.m.n{background:var(--red)}.m.l{background:var(--yellow);color:#241a00}
+/* tech */
+.tech{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.parts{display:grid;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.parts div{display:grid;grid-template-columns:130px 1fr;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.parts div:last-child{border-bottom:0}
+.parts b{font-family:var(--mono);font-size:15px;font-weight:500}.parts span{color:var(--muted);font-size:16px}
+.stack{display:grid;gap:12px;margin-top:24px}
+.stack div{display:flex;gap:14px;align-items:baseline}
+.stack b{flex:none;width:92px;font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:500}
+/* simulator */
+.sim{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:stretch}
+.ctrl{display:grid;gap:22px}
+.ctrl label{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px}
+.ctrl output{font-family:var(--mono);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.limit{font-size:14px;color:var(--muted)}
+.state{border-radius:14px;padding:28px;display:flex;flex-direction:column;justify-content:center;gap:10px;border:2px solid var(--green);background:var(--surface)}
+.state.crit{border-color:var(--red)}
+.state .badge{align-self:flex-start;font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:var(--green);color:#fff;font-weight:500}
+.state.crit .badge{background:var(--red)}
+.state p{margin:0;color:var(--muted)}
+.state h3{font-size:26px;margin:0}
+/* diagrams */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tabs button{font:inherit;font-weight:700;font-size:15px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.tabs button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.diagram{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;place-items:center}
+.diagram img{max-height:680px;width:auto;margin:0 auto}
+.cap{color:var(--muted);margin:16px 0 0;max-width:46em}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.stats div{padding:26px 24px;border-right:1px solid var(--line)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font-size:42px;line-height:1;letter-spacing:-.03em;font-weight:800}
+.stats span{display:block;color:var(--muted);font-size:15px;margin-top:8px}
+/* team */
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.person{display:flex;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+section.alt .person{background:var(--bg)}
+.av{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;letter-spacing:.02em}
+.person b{display:block;line-height:1.25}.person span{font-size:14px;color:var(--muted)}
+.sup{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:36px}
+.sup div{padding:20px 24px;border-left:5px solid var(--accent);background:var(--chip);border-radius:0 12px 12px 0}
+.sup span{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sup b{font-size:20px}
+/* live */
+.live{background:var(--navy);color:var(--on-navy)}
+.live .wrap{display:grid;grid-template-columns:1fr auto;gap:48px;align-items:center;padding-block:80px}
+.live h2{color:var(--on-navy)}.live p{color:var(--on-navy-muted);max-width:34em;font-size:19px;margin:0 0 28px}
+.live .eyebrow{color:var(--teal-bright)}
+.qr{background:#fff;border-radius:18px;padding:16px;text-align:center;color:#16232F;width:210px}
+.qr img{width:100%;border-radius:6px}.qr span{display:block;font-size:13px;margin-top:8px;font-weight:700}
+footer{background:var(--navy);color:var(--on-navy-muted);font-size:15px}
+footer .wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding-block:34px}
+footer img{height:56px;background:#fff;border-radius:10px;padding:5px}
+footer p{margin:0;max-width:44em}
+@media (max-width:900px){
+  .feat{grid-template-columns:1fr}
+  .hero .wrap,.prob,.tech,.sim,.live .wrap{grid-template-columns:1fr}
+  .hero .wrap{padding-block:48px 56px}
+  .archwrap{grid-template-columns:1fr}
+  .link{flex-direction:row;padding:10px 0;gap:10px}.link svg{transform:rotate(90deg);margin:0 10px 0 0;width:40px}
+  nav{margin-left:0}
+  section{padding-block:60px}
+  .stats div{border-right:0;border-bottom:1px solid var(--line)}.stats div:last-child{border-bottom:0}
+  .parts div{grid-template-columns:1fr;gap:2px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#top"><i aria-hidden="true"></i>TAG: Triage &amp; Go</a>
+  <nav aria-label="Sections"><a href="#problem">Problem</a><a href="#solution">Solution</a><a href="#architecture">Architecture</a><a href="#compare">Compare</a><a href="#design">Design</a><a href="#team">Team</a></nav>
+</div></header>
+
+<main id="top">
+<section class="hero full">
+  <div class="wrap">
+    <div>
+      <div class="kicker">CSIT321 Graduation Project</div>
+      <h1>Every second <em>counts.</em></h1>
+      <p class="lead">TAG is a smart wristband and app that streams a patient's <b>heart rate, SpO₂ and temperature</b> from the scene of a mass casualty incident straight to the hospital, so doctors can prepare before the first ambulance arrives.</p>
+      <div class="cta">
+        <a class="btn p" href="https://tag-dashboard-psi.vercel.app/" target="_blank" rel="noopener">Open the live dashboard</a>
+        <a class="btn s" href="#solution">How it works</a>
+      </div>
+    </div>
+    <div class="band" aria-label="Illustration of the TAG wristband showing a heart rate reading">
+      <div class="strap"></div>
+      <div class="screen">
+        <div class="lbl"><span>HEART RATE</span><span class="heart" aria-hidden="true">♥</span></div>
+        <div class="bpm">72<small>BPM</small></div>
+        <svg class="ecg" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38H60l12-26 14 52 12-26h50l12-18 14 36 10-18h116"/></svg>
+        <div class="vals"><span>SpO₂ 98%</span><span>36.8 °C</span></div>
+      </div>
+      <div class="strap b"></div>
+      <div class="note">Illustration with example readings</div>
+    </div>
+  </div>
+  <div class="stripe"><i style="background:var(--red)"></i><i style="background:var(--yellow)"></i><i style="background:var(--green)"></i><i style="background:var(--black)"></i></div>
+</section>
+
+<section id="problem"><div class="wrap">
+  <div class="prob">
+    <div>
+      <p class="eyebrow">The problem</p>
+      <h2>When many people are hurt at once, hospitals wait blind.</h2>
+      <p class="intro" style="margin-bottom:0">In a mass casualty incident, paramedics work fast and hospitals need to know what is coming. Traditional EMS systems give them only limited and delayed information, so emergency departments cannot prepare for the patients who are about to arrive.</p>
+    </div>
+    <div class="pain">
+      <div><span class="dot" style="background:var(--yellow)"></span><p style="margin:0"><b>Limited real-time vitals</b><span>Vital signs are checked in the field but rarely monitored continuously.</span></p></div>
+      <div><span class="dot" style="background:var(--red)"></span><p style="margin:0"><b>No digital triage</b><span>Triage colours are not captured and shared in one digital record.</span></p></div>
+      <div><span class="dot" style="background:var(--yellow)"></span><p style="margin:0"><b>Limited live hospital communication</b><span>The hospital hears late, and often without the full picture.</span></p></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="solution" class="alt"><div class="wrap">
+  <p class="eyebrow">The solution</p>
+  <h2>One wristband. One live picture of every patient.</h2>
+  <p class="intro">TAG connects the patient, the paramedic and the doctor in a single workflow. Three steps take a patient from the scene to the hospital dashboard.</p>
+  <div class="grid g3 steps">
+    <div class="card step"><h3>Wear it</h3><p>The first responder assesses the patient, fits the wristband, scans its barcode in the Android app and assigns a triage colour.</p></div>
+    <div class="card step"><h3>Stream it</h3><p>The app creates the patient record, connects to the wristband over Bluetooth and uploads live heart rate, SpO₂ and temperature to the cloud.</p></div>
+    <div class="card step"><h3>See it</h3><p>The doctor dashboard updates in real time. If vitals turn critical, a red alert is flagged at once so the team can act.</p></div>
+  </div>
+
+  <h3 style="margin:64px 0 20px;font-size:26px">Key features</h3>
+  <div class="grid g3 feat">
+    <div class="card"><h3><span class="ico" style="background:var(--red)">♥</span>Real-time vitals</h3><p>Heart rate, SpO₂ and body temperature from the wrist, sent about once per second.</p></div>
+    <div class="card"><h3><span class="ico" style="background:var(--green)">⚑</span>Digital triage</h3><p>Every patient carries a colour (red, yellow, green or black) based on the START triage method.</p></div>
+    <div class="card"><h3><span class="ico" style="background:var(--warm)">!</span>Instant alerts</h3><p>Critical vitals are flagged automatically: SpO₂ below 90%, heart rate above 120 BPM or temperature above 39 °C.</p></div>
+    <div class="card"><h3><span class="ico" style="background:#1D5FC4">▣</span>Live dashboard</h3><p>A React web dashboard shows every patient, their trends and their status on one screen.</p></div>
+    <div class="card"><h3><span class="ico" style="background:#2B3C4D">⌖</span>Ambulance tracking</h3><p>The app captures patient location, and doctors can assign a patient to a room or an ambulance.</p></div>
+    <div class="card"><h3><span class="ico" style="background:var(--accent);color:var(--bg)">⇄</span>Role-based access</h3><p>Responders, doctors and administrators each see and do only what their role allows.</p></div>
+  </div>
+</div></section>
+
+<section id="try"><div class="wrap">
+  <p class="eyebrow">Try the alert logic</p>
+  <h2>See when TAG raises a critical alert.</h2>
+  <p class="intro">Move the sliders to simulate a patient's vitals. This page applies the same thresholds as the system design. It is a simulation, not live patient data.</p>
+  <div class="sim">
+    <div class="card ctrl">
+      <div><label for="hr">Heart rate <output id="hrO">78 BPM</output></label><input type="range" id="hr" min="40" max="180" step="1" value="78"><div class="limit">Alert above 120 BPM</div></div>
+      <div><label for="sp">Blood oxygen (SpO₂) <output id="spO">97%</output></label><input type="range" id="sp" min="80" max="100" step="1" value="97"><div class="limit">Alert below 90%</div></div>
+      <div><label for="tp">Body temperature <output id="tpO">36.8 °C</output></label><input type="range" id="tp" min="35" max="41" step="0.1" value="36.8"><div class="limit">Alert above 39 °C</div></div>
+    </div>
+    <div class="state" id="state" role="status" aria-live="polite">
+      <span class="badge" id="badge">Stable</span>
+      <h3 id="sHead">No alert</h3>
+      <p id="sText">All three readings are inside the safe range. The patient stays on the normal watch list.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="architecture" class="alt"><div class="wrap">
+  <p class="eyebrow">System architecture</p>
+  <h2>Four layers, from the wrist to the doctor's screen.</h2>
+  <p class="intro">Each layer has one job. The wristband senses, the app relays, the cloud stores and alerts, and the dashboard shows.</p>
+  <div class="archwrap">
+    <div class="layer"><header style="background:var(--navy)"><b>Edge layer</b><span>Smart wristband</span></header><ul>
+      <li>ESP32-C3<small>BLE GATT server</small></li><li>Vital sign sensors<small>Heart rate, SpO₂, temperature</small></li><li>Motion sensor<small>Movement and fall detection</small></li><li>Li-Po battery<small>About 8 hours runtime</small></li></ul></div>
+    <div class="link"><svg viewBox="0 0 60 20" aria-hidden="true"><path d="M2 10h48M42 3l10 7-10 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>BLE<small>1 reading/s</small></div>
+    <div class="layer"><header style="background:#0E7A6F"><b>Gateway layer</b><span>Android app (paramedic)</span></header><ul>
+      <li>Patient registration<small>Scan barcode, set triage colour</small></li><li>BLE client<small>Receives live vitals</small></li><li>GPS capture<small>Patient location</small></li><li>Offline queue<small>Syncs when connection returns</small></li></ul></div>
+    <div class="link"><svg viewBox="0 0 60 20" aria-hidden="true"><path d="M2 10h48M42 3l10 7-10 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>HTTPS<small>TLS 1.3</small></div>
+    <div class="layer"><header style="background:var(--navy)"><b>Cloud layer</b><span>Firebase</span></header><ul>
+      <li>Authentication<small>Role-based access</small></li><li>Realtime Database<small>Patients, vital signs, alerts</small></li><li>Alert generation<small>Flags critical vitals</small></li><li>Security rules<small>Who can read and write what</small></li></ul></div>
+    <div class="link"><svg viewBox="0 0 60 20" aria-hidden="true"><path d="M2 10h48M42 3l10 7-10 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>WebSocket<small>real-time push</small></div>
+    <div class="layer"><header style="background:#0E7A6F"><b>Presentation layer</b><span>React doctor dashboard</span></header><ul>
+      <li>Live patient list<small>Triage colour and status</small></li><li>Patient detail<small>Vitals trends</small></li><li>Critical alerts<small>Red alert shown at once</small></li><li>Notes and reports<small>Room or ambulance, CSV, PDF, email</small></li></ul></div>
+  </div>
+
+  <div class="tech" style="margin-top:64px">
+    <div>
+      <h3 style="font-size:26px;margin-bottom:16px">Wristband hardware</h3>
+      <div class="parts">
+        <div><b>ESP32-C3</b><span>Microcontroller with Bluetooth Low Energy</span></div>
+        <div><b>MAX30102</b><span>Heart rate and blood oxygen (SpO₂) sensor</span></div>
+        <div><b>DS18B20</b><span>Body temperature sensor</span></div>
+        <div><b>MPU6050</b><span>Motion sensor for movement and fall detection</span></div>
+        <div><b>TP4056</b><span>Li-Po battery charging module</span></div>
+        <div><b>AMS1117</b><span>3.3 V voltage regulator</span></div>
+        <div><b>Li-Po 3.7 V</b><span>Rechargeable battery</span></div>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-size:26px;margin-bottom:6px">Software</h3>
+      <div class="stack">
+        <div><b>Mobile</b><span>Android app in Kotlin, reading the wristband over BLE GATT</span></div>
+        <div><b>Cloud</b><span>Firebase Authentication and Realtime Database</span></div>
+        <div><b>Web</b><span>React dashboard for doctors, updated over WebSocket</span></div>
+        <div><b>Access</b><span>Three roles: responder, doctor and admin</span></div>
+      </div>
+      <h3 style="font-size:26px;margin:36px 0 14px">Design targets</h3>
+      <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+        <div><b>&lt;1.5 s</b><span>wrist to dashboard</span></div>
+        <div><b>&lt;500 ms</b><span>critical alert</span></div>
+        <div><b>~8 h</b><span>battery life</span></div>
+        <div><b>~10 m</b><span>Bluetooth range</span></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="compare"><div class="wrap">
+  <p class="eyebrow">How TAG compares</p>
+  <h2>Nothing else does it all.</h2>
+  <p class="intro">Traditional EMS and standalone wearables each cover part of the picture. TAG covers the whole path from the patient to the hospital.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Feature</th><th>Traditional EMS</th><th>Standalone wearables</th><th class="us">TAG</th></tr></thead>
+    <tbody>
+      <tr><td>Real-time vital monitoring</td><td><span class="m l">–</span>Limited</td><td><span class="m y">✓</span>Yes</td><td class="us"><span class="m y">✓</span>Yes</td></tr>
+      <tr><td>Digital triage classification</td><td><span class="m n">✕</span>No</td><td><span class="m n">✕</span>No</td><td class="us"><span class="m y">✓</span>Yes</td></tr>
+      <tr><td>Live hospital communication</td><td><span class="m l">–</span>Limited</td><td><span class="m n">✕</span>No</td><td class="us"><span class="m y">✓</span>Yes</td></tr>
+      <tr><td>Ambulance GPS tracking</td><td><span class="m l">–</span>Varies</td><td><span class="m n">✕</span>No</td><td class="us"><span class="m y">✓</span>Yes</td></tr>
+      <tr><td>Centralised dashboard</td><td><span class="m l">–</span>Varies</td><td><span class="m n">✕</span>No</td><td class="us"><span class="m y">✓</span>Yes</td></tr>
+      <tr><td>End-to-end integration</td><td><span class="m l">–</span>Varies</td><td><span class="m n">✕</span>No</td><td class="us"><span class="m y">✓</span>Yes</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section id="design" class="alt"><div class="wrap">
+  <p class="eyebrow">System design</p>
+  <h2>How a patient moves through the system.</h2>
+  <p class="intro">These diagrams come from our System Design Document (Final Baseline, version 2.0).</p>
+  <div class="tabs" role="tablist" aria-label="Design diagrams">
+    <button role="tab" id="t-act" aria-selected="true" aria-controls="panel" data-i="0">Activity</button>
+    <button role="tab" id="t-use" aria-selected="false" aria-controls="panel" data-i="1">Use case</button>
+    <button role="tab" id="t-seq" aria-selected="false" aria-controls="panel" data-i="2">Sequence</button>
+  </div>
+  <div class="diagram" id="panel" role="tabpanel" aria-labelledby="t-act"><img id="dimg" src="activity.jpg" alt="Activity diagram with four swimlanes: first responder, Android app, cloud database and hospital dashboard"></div>
+  <p class="cap" id="dcap">The activity diagram follows one patient across four swimlanes, from arrival at the scene to the doctor exporting a report.</p>
+</div></section>
+
+<section id="team"><div class="wrap">
+  <p class="eyebrow">Team TAG</p>
+  <h2>Seven students, one capstone.</h2>
+  <p class="intro">We are final-year students at the University of Wollongong in Dubai, building TAG for the CSIT321 Graduation Project (Capstone).</p>
+  <div class="team" id="people"></div>
+  <div class="sup">
+    <div><span>Presented to</span><b>Dr. Patrick Mukala</b></div>
+    <div><span>Project mentor</span><b>Ms. Asmath Famnaz</b></div>
+    <div><span>University</span><b>University of Wollongong in Dubai</b></div>
+  </div>
+</div></section>
+</main>
+
+<section class="live full"><div class="wrap">
+  <div>
+    <p class="eyebrow">Live demo</p>
+    <h2>See the dashboard for yourself.</h2>
+    <p>Open the doctor dashboard in your browser, or scan the code with your phone.</p>
+    <a class="btn p" href="https://tag-dashboard-psi.vercel.app/" target="_blank" rel="noopener">Open the live dashboard</a>
+  </div>
+  <div class="qr"><img src="qr.png" alt="QR code linking to the TAG live dashboard"><span>tag-dashboard-psi.vercel.app</span></div>
+</div></section>
+
+<footer class="full"><div class="wrap">
+  <img src="logo.png" alt="TAG: Triage and Go logo">
+  <p>TAG: Triage &amp; Go. Real-Time Patient Tracking &amp; Telemetry for Mass Casualty Incidents. CSIT321 Graduation Project (Capstone), University of Wollongong in Dubai. Performance figures are design targets from the System Design Document.</p>
+</div></footer>
+
+<script>
+(function(){
+  var people=["Abdallah Al Faqih","Ahmed Al Osta","Usman Bin Mohsin","Abdul Kareem Hisham A. Abusalah","Omar Charaani","Hishaam Mohammed Salim Khan","Jannatul Mashfiha"];
+  var cols=["#D93A3A","#C98A00","#1B8A4B","#2B3C4D","#1D5FC4","#0E7A6F","#C85F12"];
+  var box=document.getElementById("people");
+  people.forEach(function(n,i){
+    var ini=n.split(" ").filter(function(w){return /^[A-Za-z]/.test(w)});
+    var t=(ini[0][0]+ini[ini.length-1][0]).toUpperCase();
+    var d=document.createElement("div");d.className="person";
+    var a=document.createElement("div");a.className="av";a.style.background=cols[i];a.textContent=t;a.setAttribute("aria-hidden","true");
+    var w=document.createElement("div");var b=document.createElement("b");b.textContent=n;var s=document.createElement("span");s.textContent="Team TAG";
+    w.appendChild(b);w.appendChild(s);d.appendChild(a);d.appendChild(w);box.appendChild(d);
+  });
+  var hr=document.getElementById("hr"),sp=document.getElementById("sp"),tp=document.getElementById("tp");
+  function sim(){
+    var h=+hr.value,o=+sp.value,t=+tp.value,r=[];
+    document.getElementById("hrO").textContent=h+" BPM";
+    document.getElementById("spO").textContent=o+"%";
+    document.getElementById("tpO").textContent=t.toFixed(1)+" °C";
+    if(o<90)r.push("SpO₂ is below 90%");
+    if(h>120)r.push("heart rate is above 120 BPM");
+    if(t>39)r.push("temperature is above 39 °C");
+    var st=document.getElementById("state");
+    if(r.length){
+      st.classList.add("crit");
+      document.getElementById("badge").textContent="Critical";
+      document.getElementById("sHead").textContent="Red alert flagged";
+      document.getElementById("sText").textContent="Doctors see an alert on the dashboard because "+r.join(", ")+".";
+    }else{
+      st.classList.remove("crit");
+      document.getElementById("badge").textContent="Stable";
+      document.getElementById("sHead").textContent="No alert";
+      document.getElementById("sText").textContent="All three readings are inside the safe range. The patient stays on the normal watch list.";
+    }
+  }
+  [hr,sp,tp].forEach(function(e){e.addEventListener("input",sim)});sim();
+  var D=[
+    {src:"activity.jpg",id:"t-act",alt:"Activity diagram with four swimlanes: first responder, Android app, cloud database and hospital dashboard",cap:"The activity diagram follows one patient across four swimlanes, from arrival at the scene to the doctor exporting a report."},
+    {src:"usecase.jpg",id:"t-use",alt:"Use case diagram showing the mobile app and web dashboard use cases for the first responder, hospital doctor and emergency doctor",cap:"The use case diagram shows what each user can do in the mobile app and in the web dashboard."},
+    {src:"sequence.jpg",id:"t-seq",alt:"Sequence diagram of messages between wristband, app, cloud and dashboard",cap:"The sequence diagram shows the order of messages between the wristband, the app, the cloud and the dashboard."}
+  ];
+  var tabs=[].slice.call(document.querySelectorAll(".tabs button"));
+  tabs.forEach(function(b){b.addEventListener("click",function(){
+    var d=D[+b.dataset.i];
+    tabs.forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false")});
+    var im=document.getElementById("dimg");im.src=d.src;im.alt=d.alt;
+    document.getElementById("dcap").textContent=d.cap;
+    document.getElementById("panel").setAttribute("aria-labelledby",d.id);
+  })});
+})();
+</script>
+</body>
+</html>
